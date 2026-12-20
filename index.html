@@ -1,0 +1,2414 @@
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Princess Mami">
+  <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js")); }</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Princess Mami — Multiplication Rescue Quest</title>
+
+  <!-- iOS / iPadOS Offline PWA Meta Tags -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Princess Mami" />
+  <meta name="theme-color" content="#ec4899" />
+
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #64748b;
+      --pink: #ec4899;
+      --pink-dark: #db2777;
+      --pink-soft: #fce7f3;
+      --purple: #8b5cf6;
+      --purple-soft: #ede9fe;
+      --gold: #f59e0b;
+      --gold-bright: #facc15;
+      --gold-soft: #fef9c3;
+      --blue: #3b82f6;
+      --blue-soft: #dbeafe;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --red: #ef4444;
+      --red-soft: #fee2e2;
+      --card: #ffffff;
+      --border: #1e293b;
+      --comic-shadow: 3px 3px 0px #1e293b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--ink);
+      background: linear-gradient(180deg, #fce7f3 0%, #e0f2fe 45%, #fef9c3 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== TOP TOOLBAR (ALWAYS ACCESSIBLE) ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--border);
+      padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2.5px solid var(--border);
+      background: linear-gradient(135deg, #fce7f3, #fef08a);
+      box-shadow: 2px 2px 0 var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.05;
+      color: var(--ink);
+    }
+
+    .brand-title span { color: var(--pink-dark); }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--gold-soft);
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #92400e;
+      box-shadow: 2px 2px 0 var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--pink-soft);
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9d174d;
+    }
+
+    .top-btn {
+      position: relative;
+      border: 2.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.08s;
+      pointer-events: auto;
+    }
+
+    .top-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .top-btn.shop-btn {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #451a03;
+    }
+
+    .top-btn.pause-btn {
+      background: var(--blue-soft);
+      color: #1e3a8a;
+    }
+
+    .top-btn.pause-btn.is-paused {
+      background: #4ade80;
+      color: #052e16;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--red);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseBadge 1.4s infinite;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    /* ==================== MAIN LAYOUT ==================== */
+    .main-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px max(24px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 860px) {
+      .main-wrap {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+        gap: 16px;
+        padding: 16px 18px max(24px, env(safe-area-inset-bottom));
+      }
+    }
+
+    /* ==================== FAIRY-TALE STAGE ==================== */
+    .stage-card {
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--comic-shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stage-scene {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 230px;
+      max-height: 410px;
+      background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #86efac 58%, #4ade80 100%);
+      overflow: hidden;
+    }
+
+    .stage-scene.royal-castle-bg {
+      background: linear-gradient(180deg, #fbcfe8 0%, #e0e7ff 42%, #bae6fd 62%, #86efac 62%, #22c55e 100%);
+    }
+
+    .stage-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .float-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-coin {
+      position: absolute;
+      left: 28%;
+      top: 40%;
+      font-size: 24px;
+      font-weight: 900;
+      color: #f59e0b;
+      text-shadow: 0 2px 0 #1e293b, 0 0 8px #fef08a;
+      animation: floatUpFade 1.05s ease-out forwards;
+      z-index: 20;
+    }
+
+    .float-heart {
+      position: absolute;
+      right: 22%;
+      top: 30%;
+      font-size: 26px;
+      animation: floatHeartUp 1.25s ease-out forwards;
+      z-index: 20;
+    }
+
+    .float-dizzy {
+      position: absolute;
+      left: 24%;
+      top: 30%;
+      font-size: 24px;
+      animation: floatUpFade 0.9s ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.75); }
+      30% { opacity: 1; transform: translate(-50%, -24px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -72px) scale(1); }
+    }
+
+    @keyframes floatHeartUp {
+      0% { opacity: 0; transform: translate(0, 10px) scale(0.6); }
+      25% { opacity: 1; transform: translate(-12px, -18px) scale(1.2); }
+      100% { opacity: 0; transform: translate(-36px, -70px) scale(1); }
+    }
+
+    .warrior-group {
+      transform-origin: 155px 255px;
+      transition: transform 0.2s ease;
+    }
+    .warrior-group.cheer {
+      animation: warriorCheer 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .warrior-group.stumble {
+      animation: warriorStumble 0.45s ease;
+    }
+
+    @keyframes warriorCheer {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-18px) scale(1.06) rotate(-3deg); }
+      70% { transform: translateY(-6px) scale(1.02) rotate(2deg); }
+    }
+
+    @keyframes warriorStumble {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(-10px) rotate(-7deg); }
+      55% { transform: translateX(8px) rotate(6deg); }
+      80% { transform: translateX(-4px) rotate(-2deg); }
+    }
+
+    .weapon-swing { transform-origin: 185px 210px; }
+    .warrior-group.cheer .weapon-swing { animation: swingWeapon 0.5s ease; }
+
+    @keyframes swingWeapon {
+      0%, 100% { transform: rotate(0deg); }
+      40% { transform: rotate(-48deg); }
+      75% { transform: rotate(16deg); }
+    }
+
+    .stage-footer {
+      background: #ffffff;
+      border-top: 2.5px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .bonus-tag {
+      background: var(--green-soft);
+      color: #166534;
+      border: 2px solid #86efac;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    .streak-tag {
+      background: var(--purple-soft);
+      color: #5b21b6;
+      border: 2px solid #c4b5fd;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+
+    /* ==================== QUIZ PANEL & PAUSE OVERLAY ==================== */
+    .quiz-card {
+      position: relative;
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--comic-shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    /* Translucent Pause Overlay — ONLY covers quiz-card, NEVER topbar or modals */
+    .pause-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    .pause-overlay h3 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+
+    .pause-overlay p {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .btn-resume-big {
+      border: 3px solid #ffffff;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      padding: 14px 28px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+    }
+
+    .btn-resume-big:active {
+      transform: scale(0.96);
+    }
+
+    .quiz-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      padding: 2px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: var(--pink);
+      color: #ffffff;
+    }
+
+    .acc-badge {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Timer Bar */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 14px;
+      background: #e2e8f0;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #22c55e;
+      transition: background-color 0.2s linear;
+    }
+
+    .timer-fill.warn { background: #f59e0b; }
+    .timer-fill.urgent { background: #ef4444; }
+
+    .timer-label {
+      font-size: 15px;
+      font-weight: 900;
+      min-width: 46px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Equation Box */
+    .equation-box {
+      background: linear-gradient(135deg, #fffbeb, #fce7f3);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .equation-text {
+      font-size: clamp(32px, 6vw, 44px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .typed-slot {
+      display: inline-block;
+      min-width: 68px;
+      padding: 0 10px;
+      border-bottom: 4px solid var(--pink);
+      color: var(--pink-dark);
+    }
+
+    .feedback-line {
+      font-size: 13.5px;
+      font-weight: 800;
+      min-height: 20px;
+      color: var(--muted);
+    }
+
+    .feedback-line.ok { color: var(--green); }
+    .feedback-line.err { color: var(--red); }
+
+    .start-area { text-align: center; padding: 8px 0 4px; }
+
+    .btn-start-quest {
+      width: 100%;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 900;
+      padding: 15px 20px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 var(--border);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-start-quest:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    /* MC Choices */
+    .mc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mc-btn {
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: clamp(24px, 4.5vw, 32px);
+      font-weight: 900;
+      padding: 15px 8px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border);
+      transition: transform 0.06s, background 0.12s;
+    }
+
+    .mc-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .mc-btn.correct { background: #86efac !important; }
+    .mc-btn.wrong { background: #fca5a5 !important; }
+
+    /* Type Keypad */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kp-btn {
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 21px;
+      font-weight: 900;
+      padding: 12px 6px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .kp-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+    .kp-btn.kp-del { background: var(--red-soft); color: #991b1b; }
+    .kp-btn.kp-clear { background: #f1f5f9; color: #475569; font-size: 16px; }
+    .kp-btn.kp-go {
+      grid-column: span 2;
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #ffffff;
+    }
+
+    /* ==================== MODALS (SHOP, PHOTOS, RESCUE) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: #ffffff;
+      border: 3.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 6px 6px 0 var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #fce7f3, #fef9c3);
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 20px; font-weight: 900; }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2.5px solid var(--border);
+      background: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .shop-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shop-tab {
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 900;
+      padding: 10px 8px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .shop-tab.active { background: var(--pink); color: #ffffff; }
+
+    .shop-section-title {
+      margin: 6px 0 6px;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .shop-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .shop-item {
+      border: 2.5px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shop-item.featured {
+      background: linear-gradient(135deg, #fef9c3, #fce7f3);
+      border-color: var(--pink-dark);
+    }
+
+    .shop-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 24px;
+    }
+
+    .item-info { min-width: 0; flex: 1; }
+    .item-name { font-size: 14.5px; font-weight: 900; color: var(--ink); }
+    .item-desc { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+
+    .rescue-prog-wrap {
+      margin-top: 6px;
+      background: #e2e8f0;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .rescue-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #facc15);
+      transition: width 0.3s;
+    }
+
+    .shop-btn-action {
+      border: 2.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .shop-btn-action.buy { background: var(--gold-bright); color: #451a03; }
+    .shop-btn-action.buy:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .shop-btn-action.equip { background: var(--blue-soft); color: #1e40af; }
+    .shop-btn-action.equipped { background: var(--green); color: #ffffff; }
+
+    /* Photos & Settings Modal */
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .photo-card {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .photo-card.princess-card { background: #fdf2f8; }
+    .photo-card.warrior-card { background: #eff6ff; }
+
+    .photo-preview {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 3px solid var(--border);
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+    .photo-actions { display: flex; gap: 6px; width: 100%; }
+
+    .btn-sm {
+      flex: 1;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-sm.upload { background: var(--gold-bright); }
+
+    .tables-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+    .table-chip {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 7px 4px;
+      cursor: pointer;
+    }
+
+    .table-chip.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: #1d4ed8;
+    }
+
+    .ctrl-btn {
+      border: 2.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .danger-box {
+      border: 2px dashed #fca5a5;
+      background: #fef2f2;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Grand Rescue Celebration */
+    .rescue-card {
+      text-align: center;
+      padding: 20px 18px;
+      background: linear-gradient(180deg, #fdf2f8 0%, #fef9c3 100%);
+    }
+
+    .rescue-avatars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 10px 0 14px;
+    }
+
+    .rescue-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: 3px 3px 0 var(--border);
+    }
+
+    .rescue-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .rescue-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .r-stat {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .r-stat span { display: block; font-size: 11px; font-weight: 800; color: var(--muted); }
+    .r-stat strong { font-size: 18px; font-weight: 900; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- ==================== PERSISTENT TOP TOOLBAR ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 31 L11 15 L19 23 L24 11 L29 23 L37 15 L40 31 Z" fill="#facc15" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="8" y="31" width="32" height="6" rx="3" fill="#f59e0b" stroke="#1e293b" stroke-width="2.5"/>
+          <path d="M24 28 C24 28 19 24.5 19 21.8 C19 20.2 20.3 19 21.8 19 C22.8 19 23.6 19.6 24 20.4 C24.4 19.6 25.2 19 26.2 19 C27.7 19 29 20.2 29 21.8 C29 24.5 24 28 24 28 Z" fill="#ec4899" stroke="#1e293b" stroke-width="1.5"/>
+          <circle cx="24" cy="9" r="2.5" fill="#ec4899"/>
+        </svg>
+      </div>
+      <div class="brand-title">Princess <span>Mami</span></div>
+    </div>
+
+    <div class="topbar-stats">
+      <div class="coin-pill" id="coin-counter">💰 $0</div>
+      <div class="stat-pill" id="rescue-pill">👑 0%</div>
+      <button id="btn-sound" type="button" class="top-btn" title="Toggle Sound">🔊</button>
+      <button id="btn-setup" type="button" class="top-btn">📷 Photos</button>
+      <button id="btn-shop" type="button" class="top-btn shop-btn">
+        🛍️ Shop
+        <span id="shop-badge" class="badge-dot hidden">!</span>
+      </button>
+      <button id="btn-pause-top" type="button" class="top-btn pause-btn hidden">⏸ Pause</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN GAMEPLAY AREA ==================== -->
+  <main class="main-wrap">
+    <!-- LEFT: LIVE FAIRY-TALE STAGE -->
+    <section class="stage-card">
+      <div id="stage-scene" class="stage-scene">
+        <svg id="stage-svg" class="stage-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="float-layer" class="float-layer"></div>
+      </div>
+      <div class="stage-footer">
+        <span id="bonus-tag" class="bonus-tag">⚔️ Gear Bonus: +$0 / ans</span>
+        <span id="streak-tag" class="streak-tag">🔥 Streak: 0</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: MULTIPLICATION QUEST PANEL -->
+    <section class="quiz-card">
+      <!-- Translucent Pause Overlay (covers ONLY the quiz panel) -->
+      <div id="pause-overlay" class="pause-overlay hidden">
+        <h3>⏸ Quest Paused</h3>
+        <p id="pause-time-note">Timer frozen safely</p>
+        <button id="btn-resume-overlay" type="button" class="btn-resume-big">▶ Resume Quest</button>
+      </div>
+
+      <div class="quiz-header-row">
+        <div class="mode-pills" role="group" aria-label="Input Mode">
+          <button id="btn-mode-mc" type="button" class="mode-pill active">⚡ MC</button>
+          <button id="btn-mode-type" type="button" class="mode-pill">⌨️ Type</button>
+        </div>
+        <span id="acc-badge" class="acc-badge">Solved: 0 (100%)</span>
+      </div>
+
+      <!-- 5-Second Countdown Bar -->
+      <div class="timer-row">
+        <div class="timer-track">
+          <div id="timer-fill" class="timer-fill"></div>
+        </div>
+        <div id="timer-label" class="timer-label">5.0s</div>
+      </div>
+
+      <!-- Equation & Feedback -->
+      <div class="equation-box">
+        <div id="equation-text" class="equation-text">Ready to Rescue?</div>
+        <div id="feedback-line" class="feedback-line">Answer 10×10 multiplication in 5s to earn $$!</div>
+      </div>
+
+      <!-- Start Button (shown in 'idle' state) -->
+      <div id="start-area" class="start-area">
+        <button id="btn-start-quest" type="button" class="btn-start-quest">⚔️ Start Quest!</button>
+      </div>
+
+      <!-- MC 4-Choice Buttons -->
+      <div id="mc-grid" class="mc-grid hidden"></div>
+
+      <!-- Type Mode Keypad -->
+      <div id="keypad-grid" class="keypad-grid hidden"></div>
+    </section>
+  </main>
+
+  <!-- ==================== DUAL-TAB SHOP MODAL ==================== -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>🛍️ Royal Shop (<span id="shop-money">$0</span>)</h2>
+        <button id="close-shop" type="button" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-tabs">
+          <button id="tab-princess" type="button" class="shop-tab active">👑 For Princess Mami</button>
+          <button id="tab-warrior" type="button" class="shop-tab">⚔️ For The Warrior</button>
+        </div>
+        <div id="shop-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHOTOS & SETTINGS MODAL ==================== -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📷 Photos &amp; Quest Settings</h2>
+        <button id="close-setup" type="button" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="photo-grid">
+          <div class="photo-card princess-card">
+            <div style="font-size:14px;font-weight:900;">👑 Princess Mami</div>
+            <div id="preview-princess" class="photo-preview"></div>
+            <div class="photo-actions">
+              <label class="btn-sm upload" for="input-princess-photo">📷 Upload</label>
+              <button id="btn-rm-princess" type="button" class="btn-sm">Reset Default</button>
+            </div>
+            <input id="input-princess-photo" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="photo-card warrior-card">
+            <div style="font-size:14px;font-weight:900;">⚔️ The Warrior</div>
+            <div id="preview-warrior" class="photo-preview"></div>
+            <div class="photo-actions">
+              <label class="btn-sm upload" for="input-warrior-photo">📷 Upload</label>
+              <button id="btn-rm-warrior" type="button" class="btn-sm">Reset Default</button>
+            </div>
+            <input id="input-warrior-photo" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="shop-section-title">✖️ Multiplication Tables (Default 1–10)</div>
+            <button id="btn-all-tables" type="button" class="ctrl-btn" style="padding:3px 8px;font-size:11px;">All 1–10</button>
+          </div>
+          <div id="tables-grid" class="tables-grid"></div>
+        </div>
+
+        <div class="danger-box">
+          <div style="font-size:12.5px;font-weight:800;color:#991b1b;">Reset coins, gear &amp; rescue progress?</div>
+          <button id="btn-reset-ask" type="button" class="ctrl-btn" style="background:#fee2e2;color:#991b1b;">🗑️ Reset Save</button>
+          <div id="reset-confirm-row" class="hidden" style="width:100%;display:flex;gap:8px;margin-top:4px;">
+            <button id="btn-reset-yes" type="button" class="ctrl-btn" style="flex:1;background:#ef4444;color:#fff;">Yes, Reset Save</button>
+            <button id="btn-reset-no" type="button" class="ctrl-btn" style="flex:1;">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GRAND RESCUE CELEBRATION MODAL ==================== -->
+  <div id="rescue-modal" class="modal-backdrop hidden">
+    <div class="modal-card rescue-card">
+      <div style="font-size:38px;line-height:1;">🎉👑💖🎉</div>
+      <h2 style="margin:6px 0 4px;font-size:28px;font-weight:900;color:#be185d;">Princess Mami is Saved!</h2>
+      <p style="margin:0;font-size:14px;font-weight:700;color:#475569;">The brave Warrior unlocked the royal castle gate!</p>
+
+      <div class="rescue-avatars">
+        <div id="rescue-warrior-face" class="rescue-avatar"></div>
+        <div style="font-size:34px;">💖</div>
+        <div id="rescue-princess-face" class="rescue-avatar"></div>
+      </div>
+
+      <div class="rescue-stats">
+        <div class="r-stat"><span>Solved</span><strong id="r-stat-correct">0</strong></div>
+        <div class="r-stat"><span>Best Streak</span><strong id="r-stat-streak">0</strong></div>
+        <div class="r-stat"><span>Total Earned</span><strong id="r-stat-earned">$0</strong></div>
+        <div class="r-stat"><span>Accuracy</span><strong id="r-stat-acc">100%</strong></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <button id="btn-keep-playing" type="button" class="btn-start-quest" style="font-size:15px;padding:12px;">✨ Keep Playing</button>
+        <button id="btn-new-adventure" type="button" class="ctrl-btn" style="font-size:15px;padding:12px;border-radius:16px;">🔄 New Adventure</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. CATALOG: PRINCESS GIFTS & WARRIOR EQUIPMENT
+         ===================================================================== */
+      const STORAGE_KEY = "princess_mami_v2";
+      const QUESTION_DURATION_MS = 5000;
+
+      const PRINCESS_ITEMS = [
+        { id: "flower",  name: "Magic Flowers", price: 30,  icon: "💐", desc: "Blooming roses around Princess Mami's tower!" },
+        { id: "diamond", name: "Sparkling Diamond", price: 80, icon: "💎", desc: "A giant floating sparkling diamond for Princess Mami!" },
+        { id: "castle",  name: "Grand Fairy-Tale Castle", price: 200, icon: "🏰", desc: "Transforms the stone tower into a grand colorful castle!" },
+        { id: "rescue",  name: "Golden Rescue Key — Save Princess Mami!", price: 500, icon: "🔑", desc: "Unlocks the castle gate & rescues Princess Mami!", featured: true }
+      ];
+
+      const WARRIOR_CATALOG = {
+        weapon: {
+          label: "⚔️ Weapons",
+          items: [
+            { id: "w_wood",  name: "Wooden Sword",        price: 0,   bonus: 0,  icon: "🪵", desc: "Starter training sword." },
+            { id: "w_iron",  name: "Iron Sword",          price: 40,  bonus: 2,  icon: "🗡️", desc: "Sharp knight blade (+$2/ans)." },
+            { id: "w_flame", name: "Flame Blade",         price: 120, bonus: 5,  icon: "🔥", desc: "Blazing fire sword (+$5/ans)." },
+            { id: "w_excal", name: "Legendary Excalibur", price: 260, bonus: 10, icon: "✨", desc: "Mythic starlight blade (+$10/ans)." }
+          ]
+        },
+        armor: {
+          label: "🛡️ Clothes / Armor",
+          items: [
+            { id: "a_tunic",  name: "Adventurer Tunic",     price: 0,   bonus: 0, icon: "👕", desc: "Classic blue explorer tunic." },
+            { id: "a_knight", name: "Knight Armor",         price: 50,  bonus: 2, icon: "🦺", desc: "Polished steel plates (+$2/ans)." },
+            { id: "a_cape",   name: "Royal Crimson Cape",   price: 110, bonus: 4, icon: "🧥", desc: "Heroic crimson cape (+$4/ans)." },
+            { id: "a_paladin",name: "Golden Paladin Armor", price: 240, bonus: 8, icon: "👑", desc: "Radiant golden armor (+$8/ans)." }
+          ]
+        },
+        mount: {
+          label: "🐴 Horse / Mount",
+          items: [
+            { id: "m_foot",    name: "On Foot",           price: 0,   bonus: 0,  icon: "🥾", desc: "Brave warrior on foot." },
+            { id: "m_brown",   name: "Brown Warhorse",    price: 90,  bonus: 4,  icon: "🐴", desc: "Sturdy brown warhorse (+$4/ans)." },
+            { id: "m_white",   name: "White Royal Steed", price: 180, bonus: 7,  icon: "🐎", desc: "Noble white steed (+$7/ans)." },
+            { id: "m_pegasus", name: "Winged Pegasus",    price: 320, bonus: 12, icon: "🦄", desc: "Magical winged pegasus (+$12/ans)." }
+          ]
+        },
+        other: {
+          label: "✨ Others (Wear All!)",
+          multi: true,
+          items: [
+            { id: "o_shield", name: "Royal Crest Shield", price: 70,  bonus: 3, icon: "🛡️", desc: "Glowing crest shield (+$3/ans)." },
+            { id: "o_dragon", name: "Mini Pet Dragon",    price: 160, bonus: 6, icon: "🐲", desc: "Floats beside warrior (+$6/ans)." },
+            { id: "o_crown",  name: "Hero Golden Crown",  price: 220, bonus: 8, icon: "👑", desc: "Sparkling golden crown (+$8/ans)." }
+          ]
+        }
+      };
+
+      /* =====================================================================
+         2. SYNTHESIZED WEB AUDIO API SOUND EFFECTS (100% OFFLINE)
+         ===================================================================== */
+      const Sound = (function () {
+        let ctx = null;
+        let muted = false;
+
+        function getCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === "suspended") ctx.resume().catch(function () {});
+          return ctx;
+        }
+
+        function tone(freq, type, dur, vol, delay, endFreq) {
+          const c = getCtx();
+          if (!c) return;
+          const t = c.currentTime + (delay || 0);
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          g.gain.setValueAtTime(vol || 0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(g);
+          g.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        return {
+          toggle: function () { muted = !muted; return muted; },
+          coin: function () {
+            tone(987.77, "sine", 0.09, 0.2, 0);
+            tone(1318.5, "sine", 0.16, 0.22, 0.07);
+          },
+          buy: function () {
+            tone(523.25, "triangle", 0.1, 0.2, 0);
+            tone(659.25, "triangle", 0.1, 0.2, 0.08);
+            tone(783.99, "triangle", 0.16, 0.22, 0.16);
+          },
+          wrong: function () {
+            tone(220, "sawtooth", 0.18, 0.16, 0, 130);
+          },
+          tick: function () {
+            tone(840, "square", 0.035, 0.06, 0);
+          },
+          victory: function () {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const times = [0, 0.12, 0.24, 0.36, 0.56, 0.72];
+            notes.forEach(function (n, i) {
+              tone(n, "triangle", i === 5 ? 0.45 : 0.16, 0.22, times[i]);
+            });
+          }
+        };
+      })();
+
+      /* =====================================================================
+         3. PERSISTENT SAVE STATE & EXPLICIT GAME STATE MACHINE
+         ===================================================================== */
+      function getDefaultSave() {
+        return {
+          money: 0,
+          ownedItems: ["w_wood", "a_tunic", "m_foot"],
+          equipped: { weapon: "w_wood", armor: "a_tunic", mount: "m_foot", other: [] },
+          princessGifts: { flower: false, diamond: false, castle: false },
+          rescued: false,
+          stats: { correct: 0, attempts: 0, streak: 0, bestStreak: 0, totalEarned: 0 },
+          settings: { inputMode: "mc", tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+          warriorPhoto: null,
+          princessPhoto: null
+        };
+      }
+
+      let save = getDefaultSave();
+      let shopTab = "princess";
+
+      // EXPLICIT STATE MACHINE: 'idle' | 'playing' | 'paused' | 'victory'
+      let gameState = "idle";
+      let pausedByModal = false;
+      let remainingMs = QUESTION_DURATION_MS;
+      let lastTickTs = 0;
+      let rafId = null;
+      let pendingNextTimer = null;
+      let awaitingNextQuestion = false; // true during post-answer brief feedback window
+      let lastTickSec = -1;
+
+      const currentQ = { a: 0, b: 0, answer: 0, choices: [], typed: "" };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          const d = getDefaultSave();
+          save = Object.assign({}, d, p);
+          save.equipped = Object.assign({}, d.equipped, p.equipped || {});
+          save.princessGifts = Object.assign({}, d.princessGifts, p.princessGifts || {});
+          save.stats = Object.assign({}, d.stats, p.stats || {});
+          save.settings = Object.assign({}, d.settings, p.settings || {});
+          if (!Array.isArray(save.settings.tables) || save.settings.tables.length === 0) {
+            save.settings.tables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+          }
+        } catch (e) {
+          save = getDefaultSave();
+        }
+      }
+
+      function persistSave() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+      }
+
+      function getGearBonus() {
+        let total = 0;
+        ["weapon", "armor", "mount"].forEach(function (cat) {
+          const f = WARRIOR_CATALOG[cat].items.find(function (x) { return x.id === save.equipped[cat]; });
+          if (f) total += f.bonus;
+        });
+        (save.equipped.other || []).forEach(function (id) {
+          const f = WARRIOR_CATALOG.other.items.find(function (x) { return x.id === id; });
+          if (f) total += f.bonus;
+        });
+        return total;
+      }
+
+      function countAffordableNewItems() {
+        let n = 0;
+        PRINCESS_ITEMS.forEach(function (it) {
+          const owned = it.id === "rescue" ? save.rescued : !!save.princessGifts[it.id];
+          if (!owned && save.money >= it.price) n++;
+        });
+        Object.keys(WARRIOR_CATALOG).forEach(function (cat) {
+          WARRIOR_CATALOG[cat].items.forEach(function (it) {
+            if (!save.ownedItems.includes(it.id) && save.money >= it.price) n++;
+          });
+        });
+        return n;
+      }
+
+      /* =====================================================================
+         4. DOM REFERENCES
+         ===================================================================== */
+      const $ = function (id) { return document.getElementById(id); };
+      const dom = {
+        coinCounter: $("coin-counter"),
+        rescuePill: $("rescue-pill"),
+        btnSound: $("btn-sound"),
+        btnSetup: $("btn-setup"),
+        btnShop: $("btn-shop"),
+        shopBadge: $("shop-badge"),
+        btnPauseTop: $("btn-pause-top"),
+        stageScene: $("stage-scene"),
+        stageSvg: $("stage-svg"),
+        floatLayer: $("float-layer"),
+        bonusTag: $("bonus-tag"),
+        streakTag: $("streak-tag"),
+        pauseOverlay: $("pause-overlay"),
+        pauseTimeNote: $("pause-time-note"),
+        btnResumeOverlay: $("btn-resume-overlay"),
+        btnModeMc: $("btn-mode-mc"),
+        btnModeType: $("btn-mode-type"),
+        accBadge: $("acc-badge"),
+        timerFill: $("timer-fill"),
+        timerLabel: $("timer-label"),
+        equationText: $("equation-text"),
+        feedbackLine: $("feedback-line"),
+        startArea: $("start-area"),
+        btnStartQuest: $("btn-start-quest"),
+        mcGrid: $("mc-grid"),
+        keypadGrid: $("keypad-grid"),
+        // Modals
+        shopModal: $("shop-modal"),
+        shopMoney: $("shop-money"),
+        closeShop: $("close-shop"),
+        tabPrincess: $("tab-princess"),
+        tabWarrior: $("tab-warrior"),
+        shopContent: $("shop-content"),
+        setupModal: $("setup-modal"),
+        closeSetup: $("close-setup"),
+        previewPrincess: $("preview-princess"),
+        previewWarrior: $("preview-warrior"),
+        inputPrincessPhoto: $("input-princess-photo"),
+        inputWarriorPhoto: $("input-warrior-photo"),
+        btnRmPrincess: $("btn-rm-princess"),
+        btnRmWarrior: $("btn-rm-warrior"),
+        tablesGrid: $("tables-grid"),
+        btnAllTables: $("btn-all-tables"),
+        btnResetAsk: $("btn-reset-ask"),
+        resetConfirmRow: $("reset-confirm-row"),
+        btnResetYes: $("btn-reset-yes"),
+        btnResetNo: $("btn-reset-no"),
+        rescueModal: $("rescue-modal"),
+        rescueWarriorFace: $("rescue-warrior-face"),
+        rescuePrincessFace: $("rescue-princess-face"),
+        rStatCorrect: $("r-stat-correct"),
+        rStatStreak: $("r-stat-streak"),
+        rStatEarned: $("r-stat-earned"),
+        rStatAcc: $("r-stat-acc"),
+        btnKeepPlaying: $("btn-keep-playing"),
+        btnNewAdventure: $("btn-new-adventure"),
+        confettiCanvas: $("confetti-canvas")
+      };
+
+      /* =====================================================================
+         5. CRITICAL PAUSE / RESUME ARCHITECTURE (100% BUG-FREE)
+         ===================================================================== */
+      function stopTimerLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function clearPendingNext() {
+        if (pendingNextTimer !== null) {
+          clearTimeout(pendingNextTimer);
+          pendingNextTimer = null;
+        }
+      }
+
+      function updateTimerUI() {
+        const pct = Math.max(0, Math.min(100, (remainingMs / QUESTION_DURATION_MS) * 100));
+        dom.timerFill.style.width = pct + "%";
+        dom.timerFill.classList.remove("warn", "urgent");
+        if (remainingMs <= 1600) dom.timerFill.classList.add("urgent");
+        else if (remainingMs <= 3000) dom.timerFill.classList.add("warn");
+        dom.timerLabel.textContent = (remainingMs / 1000).toFixed(1) + "s";
+      }
+
+      function startTimerLoop() {
+        stopTimerLoop();
+        lastTickTs = performance.now();
+        lastTickSec = Math.ceil(remainingMs / 1000);
+
+        function tick(now) {
+          if (gameState !== "playing" || awaitingNextQuestion) {
+            rafId = null;
+            return;
+          }
+          const delta = Math.max(0, now - lastTickTs);
+          lastTickTs = now;
+          remainingMs = Math.max(0, remainingMs - delta);
+          updateTimerUI();
+
+          const sec = Math.ceil(remainingMs / 1000);
+          if (sec <= 2 && sec > 0 && sec !== lastTickSec) {
+            lastTickSec = sec;
+            Sound.tick();
+          }
+
+          if (remainingMs <= 0) {
+            rafId = null;
+            handleMiss("⏰ Time's up!");
+            return;
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function syncPauseUI() {
+        if (gameState === "idle" || gameState === "victory") {
+          dom.btnPauseTop.classList.add("hidden");
+          dom.pauseOverlay.classList.add("hidden");
+          return;
+        }
+        dom.btnPauseTop.classList.remove("hidden");
+        if (gameState === "paused") {
+          dom.btnPauseTop.textContent = "▶ Resume";
+          dom.btnPauseTop.classList.add("is-paused");
+          dom.pauseTimeNote.textContent = `Time remaining: ${(remainingMs / 1000).toFixed(1)}s`;
+          dom.pauseOverlay.classList.remove("hidden");
+        } else {
+          dom.btnPauseTop.textContent = "⏸ Pause";
+          dom.btnPauseTop.classList.remove("is-paused");
+          dom.pauseOverlay.classList.add("hidden");
+        }
+      }
+
+      function pauseGame(reason) {
+        if (gameState !== "playing") return;
+        stopTimerLoop();
+        clearPendingNext();
+        if (reason === "modal") {
+          pausedByModal = true;
+        } else {
+          pausedByModal = false;
+        }
+        gameState = "paused";
+        syncPauseUI();
+      }
+
+      function resumeGame() {
+        if (gameState !== "paused") return;
+        pausedByModal = false;
+        gameState = "playing";
+        syncPauseUI();
+
+        // If we paused during the brief post-answer feedback window, advance cleanly to the next question
+        if (awaitingNextQuestion) {
+          nextQuestion();
+          return;
+        }
+
+        // Guarantee at least 100ms remaining and reset lastTickTs so zero paused time is deducted
+        if (remainingMs < 100) remainingMs = 100;
+        lastTickTs = performance.now();
+        updateTimerUI();
+        renderInputArea();
+        startTimerLoop();
+      }
+
+      function togglePause() {
+        if (gameState === "playing") {
+          pauseGame("manual");
+        } else if (gameState === "paused") {
+          resumeGame();
+        }
+      }
+
+      /* =====================================================================
+         6. PHOTO UPLOAD & AVATAR SVGs
+         ===================================================================== */
+      function processPhoto(file, cb) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const size = 180; // lightweight for localStorage
+            const c = document.createElement("canvas");
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext("2d");
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+            cb(c.toDataURL("image/jpeg", 0.82));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function defaultPrincessFaceSvg() {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" fill="#fce7f3"/>
+          <circle cx="50" cy="54" r="34" fill="#ffedd5" stroke="#1e293b" stroke-width="4"/>
+          <path d="M16 48 Q28 16 50 22 Q72 16 84 48 Q68 34 50 36 Q32 34 16 48 Z" fill="#92400e"/>
+          <circle cx="38" cy="54" r="4.2" fill="#1e293b"/>
+          <circle cx="62" cy="54" r="4.2" fill="#1e293b"/>
+          <circle cx="30" cy="62" r="5" fill="#fbcfe8"/>
+          <circle cx="70" cy="62" r="5" fill="#fbcfe8"/>
+          <path d="M40 66 Q50 75 60 66" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function defaultWarriorFaceSvg() {
+        return `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" fill="#dbeafe"/>
+          <circle cx="50" cy="54" r="34" fill="#ffedd5" stroke="#1e293b" stroke-width="4"/>
+          <path d="M18 46 Q30 16 50 20 Q72 16 82 46 Q68 34 50 34 Q32 34 18 46 Z" fill="#1e293b"/>
+          <circle cx="38" cy="54" r="4.2" fill="#1e293b"/>
+          <circle cx="62" cy="54" r="4.2" fill="#1e293b"/>
+          <path d="M39 67 Q50 75 61 67" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      function renderPhotoPreviews() {
+        dom.previewPrincess.innerHTML = save.princessPhoto
+          ? `<img src="${save.princessPhoto}" alt="Princess Mami" />`
+          : defaultPrincessFaceSvg();
+        dom.previewWarrior.innerHTML = save.warriorPhoto
+          ? `<img src="${save.warriorPhoto}" alt="Warrior" />`
+          : defaultWarriorFaceSvg();
+      }
+
+      /* =====================================================================
+         7. LIVE FAIRY-TALE SVG STAGE RENDERER
+         ===================================================================== */
+      function renderStage() {
+        dom.stageScene.classList.toggle("royal-castle-bg", !!save.princessGifts.castle);
+
+        const eq = save.equipped;
+        const gifts = save.princessGifts;
+        const isMounted = eq.mount !== "m_foot";
+        const warriorYOffset = isMounted ? -42 : 0;
+
+        let bgSvg = `
+          <defs>
+            <clipPath id="clip-warrior-face"><circle cx="155" cy="175" r="32"/></clipPath>
+            <clipPath id="clip-princess-face"><circle cx="485" cy="152" r="28"/></clipPath>
+            <clipPath id="clip-princess-rescued"><circle cx="295" cy="215" r="28"/></clipPath>
+          </defs>
+          <circle cx="72" cy="58" r="30" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+          <g fill="#ffffff" opacity="0.9">
+            <ellipse cx="220" cy="58" rx="34" ry="16"/><ellipse cx="242" cy="52" rx="24" ry="15"/>
+            <ellipse cx="380" cy="44" rx="28" ry="13"/><ellipse cx="400" cy="40" rx="20" ry="12"/>
+          </g>
+          <path d="M0 245 Q160 210 340 245 T640 235 L640 400 L0 400 Z" fill="#86efac" stroke="#1e293b" stroke-width="3"/>
+          <path d="M0 290 Q240 260 460 295 T640 280 L640 400 L0 400 Z" fill="#4ade80"/>
+        `;
+
+        if (gifts.castle) {
+          bgSvg += `
+            <g id="grand-castle">
+              <rect x="355" y="135" width="250" height="175" rx="8" fill="#fdf2f8" stroke="#1e293b" stroke-width="3.5"/>
+              <rect x="335" y="95" width="54" height="215" fill="#f9a8d4" stroke="#1e293b" stroke-width="3.5"/>
+              <polygon points="325,95 362,38 399,95" fill="#ec4899" stroke="#1e293b" stroke-width="3.5"/>
+              <path d="M362 38 L362 18 L386 25 L362 32" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+              <rect x="572" y="95" width="54" height="215" fill="#f9a8d4" stroke="#1e293b" stroke-width="3.5"/>
+              <polygon points="562,95 599,38 636,95" fill="#ec4899" stroke="#1e293b" stroke-width="3.5"/>
+              <path d="M599 38 L599 18 L623 25 L599 32" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+              <polygon points="435,135 485,55 535,135" fill="#a855f7" stroke="#1e293b" stroke-width="3.5"/>
+              <path d="M485 55 L485 32 L512 40 L485 48" fill="#fde047" stroke="#1e293b" stroke-width="2"/>
+              <path d="M450 310 L450 250 A35 35 0 0 1 520 250 L520 310 Z" fill="${save.rescued ? '#fde047' : '#92400e'}" stroke="#1e293b" stroke-width="3.5"/>
+            </g>
+          `;
+        } else {
+          bgSvg += `
+            <g id="modest-tower">
+              <rect x="420" y="105" width="130" height="205" fill="#cbd5e1" stroke="#1e293b" stroke-width="3.5"/>
+              <polygon points="405,105 485,42 565,105" fill="#8b5cf6" stroke="#1e293b" stroke-width="3.5"/>
+              <path d="M485 42 L485 20 L512 28 L485 36" fill="#ec4899" stroke="#1e293b" stroke-width="2"/>
+              <path d="M455 310 L455 255 A30 30 0 0 1 515 255 L515 310 Z" fill="${save.rescued ? '#fde047' : '#78350f'}" stroke="#1e293b" stroke-width="3.5"/>
+            </g>
+          `;
+        }
+
+        // Princess Mami: in balcony before rescue, or standing happily next to Warrior after rescue!
+        let princessSvg = "";
+        if (save.rescued) {
+          const pFace = save.princessPhoto
+            ? `<image href="${save.princessPhoto}" x="267" y="187" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-princess-rescued)"/>`
+            : `<g clip-path="url(#clip-princess-rescued)">
+                <circle cx="295" cy="215" r="28" fill="#ffedd5"/>
+                <path d="M267 209 Q278 183 295 189 Q312 183 323 209 Q308 197 295 199 Q282 197 267 209 Z" fill="#92400e"/>
+                <circle cx="285" cy="215" r="3.2" fill="#1e293b"/>
+                <circle cx="305" cy="215" r="3.2" fill="#1e293b"/>
+                <path d="M287 225 Q295 232 303 225" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+               </g>`;
+          princessSvg = `
+            <g id="princess-rescued">
+              <polygon points="274,242 316,242 334,322 256,322" fill="#ec4899" stroke="#1e293b" stroke-width="3.5"/>
+              <circle cx="295" cy="215" r="28" fill="#ffedd5" stroke="#1e293b" stroke-width="3"/>
+              ${pFace}
+              <circle cx="295" cy="215" r="28" fill="none" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="278,191 284,175 295,185 306,175 312,191" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+              <text x="232" y="195" font-size="28">💖</text>
+            </g>
+          `;
+        } else {
+          const pFace = save.princessPhoto
+            ? `<image href="${save.princessPhoto}" x="457" y="124" width="56" height="56" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-princess-face)"/>`
+            : `<g clip-path="url(#clip-princess-face)">
+                <circle cx="485" cy="152" r="28" fill="#ffedd5"/>
+                <path d="M457 146 Q468 120 485 126 Q502 120 513 146 Q498 134 485 136 Q472 134 457 146 Z" fill="#92400e"/>
+                <circle cx="475" cy="152" r="3.2" fill="#1e293b"/>
+                <circle cx="495" cy="152" r="3.2" fill="#1e293b"/>
+                <path d="M477 162 Q485 169 493 162" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+               </g>`;
+          princessSvg = `
+            <g id="princess-group">
+              <path d="M442 225 L442 145 A43 43 0 0 1 528 145 L528 225 Z" fill="#312e81" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="466,178 504,178 520,226 450,226" fill="#ec4899" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="485" cy="152" r="28" fill="#ffedd5" stroke="#1e293b" stroke-width="3"/>
+              ${pFace}
+              <circle cx="485" cy="152" r="28" fill="none" stroke="#1e293b" stroke-width="3"/>
+              <polygon points="468,128 474,112 485,122 496,112 502,128" fill="#facc15" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="434" y="218" width="102" height="12" rx="5" fill="#f8fafc" stroke="#1e293b" stroke-width="3"/>
+            </g>
+          `;
+        }
+
+        let giftsSvg = "";
+        if (gifts.flower) {
+          giftsSvg += `
+            <g id="gift-flowers">
+              <circle cx="412" cy="306" r="11" fill="#ec4899" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="426" cy="296" r="10" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="438" cy="308" r="11" fill="#f43f5e" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="536" cy="306" r="11" fill="#a855f7" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="550" cy="296" r="10" fill="#fb7185" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="562" cy="308" r="11" fill="#facc15" stroke="#1e293b" stroke-width="2"/>
+            </g>
+          `;
+        }
+        if (gifts.diamond) {
+          giftsSvg += `
+            <g id="gift-diamond" transform="translate(362, 185)">
+              <polygon points="22,0 44,16 22,44 0,16" fill="#38bdf8" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>
+              <polygon points="22,0 32,16 22,44 12,16" fill="#bae6fd" opacity="0.75"/>
+              <text x="36" y="4" font-size="18">✨</text>
+            </g>
+          `;
+        }
+
+        let mountSvg = "";
+        if (isMounted) {
+          const bodyColor = eq.mount === "m_brown" ? "#b45309" : "#ffffff";
+          const maneColor = eq.mount === "m_pegasus" ? "#ec4899" : (eq.mount === "m_white" ? "#facc15" : "#451a03");
+          mountSvg = `
+            <g id="warrior-mount">
+              ${eq.mount === "m_pegasus" ? `<path d="M135 255 Q90 200 120 185 Q145 205 162 245 Z" fill="#fef9c3" stroke="#1e293b" stroke-width="3"/>` : ""}
+              <rect x="105" y="255" width="98" height="46" rx="22" fill="${bodyColor}" stroke="#1e293b" stroke-width="3.5"/>
+              <line x1="122" y1="296" x2="118" y2="334" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <line x1="142" y1="296" x2="144" y2="334" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <line x1="175" y1="296" x2="173" y2="334" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <line x1="194" y1="296" x2="200" y2="334" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              <path d="M185 268 L206 228 L234 236 L228 256 L204 268 Z" fill="${bodyColor}" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M190 250 Q198 228 210 226" fill="none" stroke="${maneColor}" stroke-width="7" stroke-linecap="round"/>
+              <circle cx="216" cy="240" r="3" fill="#1e293b"/>
+              ${eq.mount === "m_pegasus" ? `<polygon points="218,229 238,205 225,233" fill="#facc15" stroke="#1e293b" stroke-width="2"/>` : ""}
+              <path d="M105 270 Q82 276 86 300" fill="none" stroke="${maneColor}" stroke-width="8" stroke-linecap="round"/>
+            </g>
+          `;
+        }
+
+        const armorMap = {
+          a_tunic:   { body: "#3b82f6", cape: null,      trim: "#93c5fd" },
+          a_knight:  { body: "#94a3b8", cape: "#3b82f6", trim: "#e2e8f0" },
+          a_cape:    { body: "#dc2626", cape: "#991b1b", trim: "#fde047" },
+          a_paladin: { body: "#f59e0b", cape: "#7c3aed", trim: "#fef08a" }
+        };
+        const armorStyle = armorMap[eq.armor] || armorMap.a_tunic;
+
+        let weaponSvg = "";
+        if (eq.weapon === "w_wood") {
+          weaponSvg = `<g class="weapon-swing"><line x1="186" y1="226" x2="232" y2="176" stroke="#b45309" stroke-width="8" stroke-linecap="round"/><line x1="194" y1="212" x2="206" y2="224" stroke="#78350f" stroke-width="6" stroke-linecap="round"/></g>`;
+        } else if (eq.weapon === "w_iron") {
+          weaponSvg = `<g class="weapon-swing"><polygon points="196,216 244,162 248,174 204,224" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/><line x1="192" y1="210" x2="208" y2="226" stroke="#f59e0b" stroke-width="6" stroke-linecap="round"/></g>`;
+        } else if (eq.weapon === "w_flame") {
+          weaponSvg = `<g class="weapon-swing"><polygon points="196,216 250,156 254,172 204,224" fill="#f97316" stroke="#1e293b" stroke-width="2.5"/><text x="234" y="164" font-size="22">🔥</text><line x1="192" y1="210" x2="208" y2="226" stroke="#facc15" stroke-width="6" stroke-linecap="round"/></g>`;
+        } else {
+          weaponSvg = `<g class="weapon-swing"><polygon points="196,216 252,152 258,170 204,224" fill="#38bdf8" stroke="#1e293b" stroke-width="2.5"/><text x="234" y="158" font-size="24">✨</text><line x1="192" y1="210" x2="208" y2="226" stroke="#facc15" stroke-width="6" stroke-linecap="round"/></g>`;
+        }
+
+        const hasShield = (eq.other || []).includes("o_shield");
+        const hasDragon = (eq.other || []).includes("o_dragon");
+        const hasCrown  = (eq.other || []).includes("o_crown");
+
+        const wFace = save.warriorPhoto
+          ? `<image href="${save.warriorPhoto}" x="123" y="143" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-warrior-face)"/>`
+          : `<g clip-path="url(#clip-warrior-face)">
+              <circle cx="155" cy="175" r="32" fill="#ffedd5"/>
+              <path d="M123 168 Q135 140 155 144 Q175 140 187 168 Q172 156 155 156 Q138 156 123 168 Z" fill="#1e293b"/>
+              <circle cx="144" cy="175" r="3.8" fill="#1e293b"/>
+              <circle cx="166" cy="175" r="3.8" fill="#1e293b"/>
+              <path d="M145 187 Q155 194 165 187" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+             </g>`;
+
+        const warriorSvg = `
+          <g id="warrior-group" class="warrior-group">
+            ${mountSvg}
+            <g transform="translate(0, ${warriorYOffset})">
+              ${armorStyle.cape ? `<path d="M132 212 L102 288 L148 282 Z" fill="${armorStyle.cape}" stroke="#1e293b" stroke-width="3"/>` : ""}
+              ${!isMounted ? `
+                <line x1="142" y1="274" x2="136" y2="322" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+                <line x1="168" y1="274" x2="174" y2="322" stroke="#1e293b" stroke-width="7" stroke-linecap="round"/>
+              ` : ""}
+              <rect x="130" y="206" width="50" height="70" rx="14" fill="${armorStyle.body}" stroke="#1e293b" stroke-width="3.5"/>
+              <rect x="130" y="238" width="50" height="10" fill="${armorStyle.trim}" stroke="#1e293b" stroke-width="2"/>
+              <line x1="178" y1="222" x2="196" y2="222" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+              ${weaponSvg}
+              ${hasShield ? `
+                <path d="M108 220 L138 220 L138 250 Q123 272 108 250 Z" fill="#10b981" stroke="#1e293b" stroke-width="3"/>
+                <circle cx="123" cy="240" r="6" fill="#fde047"/>
+              ` : `<line x1="130" y1="222" x2="112" y2="244" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>`}
+              <circle cx="155" cy="175" r="32" fill="#ffedd5" stroke="#1e293b" stroke-width="3.5"/>
+              ${wFace}
+              <circle cx="155" cy="175" r="32" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+              ${hasCrown ? `<polygon points="134,146 140,126 155,138 170,126 176,146" fill="#facc15" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round"/>` : ""}
+              ${hasDragon ? `<text x="72" y="162" font-size="38">🐲</text>` : ""}
+            </g>
+          </g>
+        `;
+
+        dom.stageSvg.innerHTML = bgSvg + princessSvg + giftsSvg + warriorSvg;
+      }
+
+      function spawnCorrectEffect(earned) {
+        const coin = document.createElement("div");
+        coin.className = "float-coin";
+        coin.textContent = `+$${earned}`;
+        dom.floatLayer.appendChild(coin);
+
+        const heart = document.createElement("div");
+        heart.className = "float-heart";
+        heart.textContent = save.princessGifts.flower ? "💐💖" : "💖";
+        dom.floatLayer.appendChild(heart);
+
+        const wg = $("warrior-group");
+        if (wg) {
+          wg.classList.remove("cheer", "stumble");
+          void wg.offsetWidth;
+          wg.classList.add("cheer");
+        }
+        setTimeout(function () { coin.remove(); heart.remove(); }, 1300);
+      }
+
+      function spawnMissEffect() {
+        const dz = document.createElement("div");
+        dz.className = "float-dizzy";
+        dz.textContent = "💫😵";
+        dom.floatLayer.appendChild(dz);
+
+        const wg = $("warrior-group");
+        if (wg) {
+          wg.classList.remove("cheer", "stumble");
+          void wg.offsetWidth;
+          wg.classList.add("stumble");
+        }
+        setTimeout(function () { dz.remove(); }, 950);
+      }
+
+      /* =====================================================================
+         8. HUD & MULTIPLICATION QUEST ENGINE (10x10, 5 SECONDS)
+         ===================================================================== */
+      function updateHUD() {
+        dom.coinCounter.textContent = `💰 $${save.money}`;
+        const pct = save.rescued ? 100 : Math.min(100, Math.round((save.money / 500) * 100));
+        dom.rescuePill.textContent = save.rescued ? "👑 Saved!" : `👑 ${pct}%`;
+        dom.bonusTag.textContent = `⚔️ Gear Bonus: +$${getGearBonus()} / ans`;
+        dom.streakTag.textContent = `🔥 Streak: ${save.stats.streak}`;
+
+        const acc = save.stats.attempts > 0
+          ? Math.round((save.stats.correct / save.stats.attempts) * 100)
+          : 100;
+        dom.accBadge.textContent = `Solved: ${save.stats.correct} (${acc}%)`;
+
+        const aff = countAffordableNewItems();
+        if (aff > 0) {
+          dom.shopBadge.textContent = aff;
+          dom.shopBadge.classList.remove("hidden");
+        } else {
+          dom.shopBadge.classList.add("hidden");
+        }
+
+        dom.btnModeMc.classList.toggle("active", save.settings.inputMode === "mc");
+        dom.btnModeType.classList.toggle("active", save.settings.inputMode === "type");
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function generateQuestion() {
+        const tables = save.settings.tables;
+        const a = tables[randInt(0, tables.length - 1)];
+        const b = randInt(1, 10);
+        const swap = Math.random() < 0.5;
+        const left = swap ? b : a;
+        const right = swap ? a : b;
+        const ans = left * right;
+
+        const pool = new Set([ans]);
+        const candidates = [
+          (left + 1) * right, Math.max(1, (left - 1) * right),
+          left * (right + 1), Math.max(1, left * (right - 1)),
+          ans + 2, Math.max(1, ans - 2), ans + 10, Math.max(1, ans - 10)
+        ];
+        candidates.sort(function () { return Math.random() - 0.5; });
+        for (let i = 0; i < candidates.length && pool.size < 4; i++) {
+          if (candidates[i] > 0 && candidates[i] !== ans) pool.add(candidates[i]);
+        }
+        while (pool.size < 4) {
+          const r = Math.max(1, ans + randInt(-8, 8));
+          if (r !== ans) pool.add(r);
+        }
+
+        currentQ.a = left;
+        currentQ.b = right;
+        currentQ.answer = ans;
+        currentQ.choices = Array.from(pool).sort(function () { return Math.random() - 0.5; });
+        currentQ.typed = "";
+      }
+
+      function renderEquation() {
+        if (save.settings.inputMode === "type") {
+          const disp = currentQ.typed === "" ? "?" : currentQ.typed;
+          dom.equationText.innerHTML = `${currentQ.a} × ${currentQ.b} = <span class="typed-slot">${disp}</span>`;
+        } else {
+          dom.equationText.textContent = `${currentQ.a} × ${currentQ.b} = ?`;
+        }
+      }
+
+      function renderInputArea() {
+        if (gameState === "idle") {
+          dom.startArea.classList.remove("hidden");
+          dom.mcGrid.classList.add("hidden");
+          dom.keypadGrid.classList.add("hidden");
+          return;
+        }
+        dom.startArea.classList.add("hidden");
+        if (save.settings.inputMode === "mc") {
+          dom.mcGrid.classList.remove("hidden");
+          dom.keypadGrid.classList.add("hidden");
+          dom.mcGrid.innerHTML = "";
+          currentQ.choices.forEach(function (val) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "mc-btn";
+            btn.textContent = val;
+            btn.addEventListener("click", function () { submitAnswer(val, btn); });
+            dom.mcGrid.appendChild(btn);
+          });
+        } else {
+          dom.mcGrid.classList.add("hidden");
+          dom.keypadGrid.classList.remove("hidden");
+        }
+      }
+
+      function buildKeypad() {
+        const keys = ["7", "8", "9", "4", "5", "6", "1", "2", "3", "⌫", "0", "C", "GO"];
+        dom.keypadGrid.innerHTML = "";
+        keys.forEach(function (k) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kp-btn" +
+            (k === "⌫" ? " kp-del" : (k === "C" ? " kp-clear" : (k === "GO" ? " kp-go" : "")));
+          btn.textContent = k === "GO" ? "✓ Submit" : k;
+          btn.addEventListener("click", function () { handleKey(k); });
+          dom.keypadGrid.appendChild(btn);
+        });
+      }
+
+      function handleKey(k) {
+        if (gameState !== "playing" || awaitingNextQuestion || save.settings.inputMode !== "type") return;
+        if (k === "⌫") {
+          currentQ.typed = currentQ.typed.slice(0, -1);
+          renderEquation();
+        } else if (k === "C") {
+          currentQ.typed = "";
+          renderEquation();
+        } else if (k === "GO") {
+          if (currentQ.typed !== "") submitAnswer(parseInt(currentQ.typed, 10), null);
+        } else if (currentQ.typed.length < 3) {
+          currentQ.typed += k;
+          renderEquation();
+        }
+      }
+
+      function startQuest() {
+        gameState = "playing";
+        pausedByModal = false;
+        syncPauseUI();
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        if (gameState !== "playing") return;
+        clearPendingNext();
+        awaitingNextQuestion = false;
+        remainingMs = QUESTION_DURATION_MS;
+
+        generateQuestion();
+        renderEquation();
+        renderInputArea();
+        updateTimerUI();
+        dom.feedbackLine.className = "feedback-line";
+        dom.feedbackLine.textContent = "Answer within 5 seconds to earn $$!";
+        startTimerLoop();
+      }
+
+      function scheduleNextQuestion(delayMs) {
+        clearPendingNext();
+        pendingNextTimer = setTimeout(function () {
+          pendingNextTimer = null;
+          if (gameState === "playing") nextQuestion();
+        }, delayMs);
+      }
+
+      function submitAnswer(val, btnEl) {
+        if (gameState !== "playing" || awaitingNextQuestion) return;
+        awaitingNextQuestion = true;
+        stopTimerLoop();
+
+        save.stats.attempts += 1;
+
+        if (val === currentQ.answer) {
+          if (btnEl) btnEl.classList.add("correct");
+          save.stats.correct += 1;
+          save.stats.streak += 1;
+          if (save.stats.streak > save.stats.bestStreak) save.stats.bestStreak = save.stats.streak;
+
+          const base = 10;
+          const speedBonus = Math.min(5, Math.ceil((remainingMs / QUESTION_DURATION_MS) * 5));
+          const streakBonus = Math.min(10, Math.floor(save.stats.streak / 3) * 2);
+          const gearBonus = getGearBonus();
+          const earned = base + speedBonus + streakBonus + gearBonus;
+
+          save.money += earned;
+          save.stats.totalEarned += earned;
+          persistSave();
+          updateHUD();
+
+          Sound.coin();
+          spawnCorrectEffect(earned);
+          dom.feedbackLine.className = "feedback-line ok";
+          dom.feedbackLine.textContent = `✅ +$${earned} (Base $${base} + Speed $${speedBonus}${gearBonus ? " + Gear $" + gearBonus : ""})`;
+
+          scheduleNextQuestion(750);
+        } else {
+          if (btnEl) btnEl.classList.add("wrong");
+          handleMiss("❌ Wrong!");
+        }
+      }
+
+      function handleMiss(prefix) {
+        awaitingNextQuestion = true;
+        stopTimerLoop();
+        save.stats.streak = 0;
+        persistSave();
+        updateHUD();
+
+        Sound.wrong();
+        spawnMissEffect();
+        dom.feedbackLine.className = "feedback-line err";
+        dom.feedbackLine.textContent = `${prefix} ${currentQ.a} × ${currentQ.b} = ${currentQ.answer}`;
+
+        scheduleNextQuestion(950);
+      }
+
+      /* =====================================================================
+         9. DUAL-TAB ROYAL & WARRIOR SHOP
+         ===================================================================== */
+      function renderShop() {
+        dom.shopMoney.textContent = `$${save.money}`;
+        dom.tabPrincess.classList.toggle("active", shopTab === "princess");
+        dom.tabWarrior.classList.toggle("active", shopTab === "warrior");
+
+        if (shopTab === "princess") {
+          let html = '<div class="shop-list">';
+          PRINCESS_ITEMS.forEach(function (it) {
+            const isRescue = it.id === "rescue";
+            const owned = isRescue ? save.rescued : !!save.princessGifts[it.id];
+            const canBuy = !owned && save.money >= it.price;
+            const progPct = isRescue ? Math.min(100, Math.round((save.money / it.price) * 100)) : 0;
+
+            html += `
+              <div class="shop-item ${it.featured ? "featured" : ""}">
+                <div class="shop-item-left">
+                  <div class="item-icon">${it.icon}</div>
+                  <div class="item-info">
+                    <div class="item-name">${it.name}</div>
+                    <div class="item-desc">${it.desc}</div>
+                    ${isRescue && !owned ? `<div class="rescue-prog-wrap"><div class="rescue-prog-fill" style="width:${progPct}%"></div></div>` : ""}
+                  </div>
+                </div>
+                <button type="button" class="shop-btn-action ${owned ? "equipped" : "buy"}" data-pitem="${it.id}" ${!owned && !canBuy ? "disabled" : ""}>
+                  ${owned ? (isRescue ? "Rescued ✓" : "Gifted ✓") : `Buy $${it.price}`}
+                </button>
+              </div>
+            `;
+          });
+          html += "</div>";
+          dom.shopContent.innerHTML = html;
+
+          dom.shopContent.querySelectorAll("[data-pitem]").forEach(function (btn) {
+            btn.addEventListener("click", function () { buyPrincessItem(btn.getAttribute("data-pitem")); });
+          });
+        } else {
+          let html = "";
+          Object.keys(WARRIOR_CATALOG).forEach(function (catKey) {
+            const cat = WARRIOR_CATALOG[catKey];
+            html += `<div class="shop-section-title">${cat.label}</div><div class="shop-list">`;
+            cat.items.forEach(function (it) {
+              const owned = save.ownedItems.includes(it.id);
+              const equipped = cat.multi
+                ? (save.equipped.other || []).includes(it.id)
+                : save.equipped[catKey] === it.id;
+              const canBuy = !owned && save.money >= it.price;
+
+              let cls = "buy";
+              let txt = `Buy $${it.price}`;
+              if (equipped) { cls = "equipped"; txt = cat.multi ? "Wearing ✓" : "Equipped ✓"; }
+              else if (owned) { cls = "equip"; txt = "Equip"; }
+
+              html += `
+                <div class="shop-item">
+                  <div class="shop-item-left">
+                    <div class="item-icon">${it.icon}</div>
+                    <div class="item-info">
+                      <div class="item-name">${it.name}</div>
+                      <div class="item-desc">${it.desc}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="shop-btn-action ${cls}" data-cat="${catKey}" data-wid="${it.id}" ${!owned && !canBuy ? "disabled" : ""}>
+                    ${txt}
+                  </button>
+                </div>
+              `;
+            });
+            html += "</div>";
+          });
+          dom.shopContent.innerHTML = html;
+
+          dom.shopContent.querySelectorAll("[data-wid]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              handleWarriorItem(btn.getAttribute("data-cat"), btn.getAttribute("data-wid"));
+            });
+          });
+        }
+      }
+
+      function buyPrincessItem(id) {
+        const it = PRINCESS_ITEMS.find(function (x) { return x.id === id; });
+        if (!it || save.money < it.price) return;
+        if (id === "rescue" && save.rescued) return;
+        if (id !== "rescue" && save.princessGifts[id]) return;
+
+        save.money -= it.price;
+        if (id === "rescue") {
+          save.rescued = true;
+          persistSave();
+          updateHUD();
+          renderStage();
+          dom.shopModal.classList.add("hidden");
+          triggerGrandRescue();
+          return;
+        }
+        save.princessGifts[id] = true;
+        Sound.buy();
+        persistSave();
+        updateHUD();
+        renderStage();
+        renderShop();
+      }
+
+      function handleWarriorItem(catKey, itemId) {
+        const cat = WARRIOR_CATALOG[catKey];
+        const it = cat.items.find(function (x) { return x.id === itemId; });
+        if (!it) return;
+
+        if (!save.ownedItems.includes(itemId)) {
+          if (save.money < it.price) return;
+          save.money -= it.price;
+          save.ownedItems.push(itemId);
+          Sound.buy();
+        }
+
+        if (cat.multi) {
+          const idx = save.equipped.other.indexOf(itemId);
+          if (idx >= 0) save.equipped.other.splice(idx, 1);
+          else save.equipped.other.push(itemId);
+        } else {
+          save.equipped[catKey] = itemId;
+        }
+
+        persistSave();
+        updateHUD();
+        renderStage();
+        renderShop();
+      }
+
+      /* =====================================================================
+         10. GRAND RESCUE CELEBRATION & CONFETTI
+         ===================================================================== */
+      let confettiRaf = null;
+      function startConfetti() {
+        const c = dom.confettiCanvas;
+        c.classList.remove("hidden");
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+        const ctx = c.getContext("2d");
+        const colors = ["#ec4899", "#facc15", "#38bdf8", "#4ade80", "#a855f7", "#f97316"];
+        const pieces = Array.from({ length: 100 }, function () {
+          return {
+            x: Math.random() * c.width, y: Math.random() * -c.height,
+            w: 8 + Math.random() * 6, h: 6 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 3, vy: 2.5 + Math.random() * 4.5,
+            rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.16,
+            color: colors[randInt(0, colors.length - 1)]
+          };
+        });
+        function draw() {
+          ctx.clearRect(0, 0, c.width, c.height);
+          pieces.forEach(function (p) {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            if (p.y > c.height + 20) { p.y = -15; p.x = Math.random() * c.width; }
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          confettiRaf = requestAnimationFrame(draw);
+        }
+        draw();
+      }
+      function stopConfetti() {
+        cancelAnimationFrame(confettiRaf);
+        dom.confettiCanvas.classList.add("hidden");
+      }
+
+      function triggerGrandRescue() {
+        stopTimerLoop();
+        clearPendingNext();
+        gameState = "victory";
+        pausedByModal = false;
+        syncPauseUI();
+        Sound.victory();
+
+        dom.rescueWarriorFace.innerHTML = save.warriorPhoto
+          ? `<img src="${save.warriorPhoto}" alt="Warrior" />`
+          : defaultWarriorFaceSvg();
+        dom.rescuePrincessFace.innerHTML = save.princessPhoto
+          ? `<img src="${save.princessPhoto}" alt="Princess Mami" />`
+          : defaultPrincessFaceSvg();
+
+        const acc = save.stats.attempts > 0
+          ? Math.round((save.stats.correct / save.stats.attempts) * 100)
+          : 100;
+        dom.rStatCorrect.textContent = save.stats.correct;
+        dom.rStatStreak.textContent = save.stats.bestStreak;
+        dom.rStatEarned.textContent = `$${save.stats.totalEarned}`;
+        dom.rStatAcc.textContent = `${acc}%`;
+
+        dom.rescueModal.classList.remove("hidden");
+        startConfetti();
+      }
+
+      /* =====================================================================
+         11. MODAL OPEN/CLOSE WITH AUTO PAUSE & AUTO RESUME
+         ===================================================================== */
+      function openModal(modalEl) {
+        if (gameState === "playing") {
+          pauseGame("modal");
+        }
+        modalEl.classList.remove("hidden");
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.add("hidden");
+        if (pausedByModal && gameState === "paused") {
+          resumeGame();
+        }
+      }
+
+      function renderTablesFilter() {
+        dom.tablesGrid.innerHTML = "";
+        for (let n = 1; n <= 10; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "table-chip" + (save.settings.tables.includes(n) ? " active" : "");
+          btn.textContent = `×${n}`;
+          btn.addEventListener("click", function () {
+            if (save.settings.tables.includes(n)) {
+              if (save.settings.tables.length === 1) return;
+              save.settings.tables = save.settings.tables.filter(function (x) { return x !== n; });
+            } else {
+              save.settings.tables.push(n);
+            }
+            persistSave();
+            renderTablesFilter();
+          });
+          dom.tablesGrid.appendChild(btn);
+        }
+      }
+
+      /* =====================================================================
+         12. EVENT LISTENERS
+         ===================================================================== */
+      dom.btnSound.addEventListener("click", function () {
+        dom.btnSound.textContent = Sound.toggle() ? "🔇" : "🔊";
+      });
+
+      // Pause / Resume buttons (NEVER blocked by isPaused!)
+      dom.btnPauseTop.addEventListener("click", togglePause);
+      dom.btnResumeOverlay.addEventListener("click", resumeGame);
+
+      dom.btnStartQuest.addEventListener("click", startQuest);
+
+      // Mode switch (MC <-> Type) without breaking timer
+      dom.btnModeMc.addEventListener("click", function () {
+        save.settings.inputMode = "mc";
+        persistSave();
+        updateHUD();
+        if (gameState === "playing" || gameState === "paused") {
+          renderEquation();
+          renderInputArea();
+        }
+      });
+
+      dom.btnModeType.addEventListener("click", function () {
+        save.settings.inputMode = "type";
+        persistSave();
+        updateHUD();
+        if (gameState === "playing" || gameState === "paused") {
+          renderEquation();
+          renderInputArea();
+        }
+      });
+
+      // Shop Modal
+      dom.btnShop.addEventListener("click", function () {
+        renderShop();
+        openModal(dom.shopModal);
+      });
+      dom.closeShop.addEventListener("click", function () { closeModal(dom.shopModal); });
+      dom.tabPrincess.addEventListener("click", function () { shopTab = "princess"; renderShop(); });
+      dom.tabWarrior.addEventListener("click", function () { shopTab = "warrior"; renderShop(); });
+
+      // Photos & Settings Modal
+      dom.btnSetup.addEventListener("click", function () {
+        renderPhotoPreviews();
+        renderTablesFilter();
+        dom.resetConfirmRow.classList.add("hidden");
+        openModal(dom.setupModal);
+      });
+      dom.closeSetup.addEventListener("click", function () { closeModal(dom.setupModal); });
+
+      dom.inputPrincessPhoto.addEventListener("change", function (e) {
+        processPhoto(e.target.files[0], function (url) {
+          save.princessPhoto = url;
+          persistSave();
+          renderPhotoPreviews();
+          renderStage();
+        });
+      });
+      dom.inputWarriorPhoto.addEventListener("change", function (e) {
+        processPhoto(e.target.files[0], function (url) {
+          save.warriorPhoto = url;
+          persistSave();
+          renderPhotoPreviews();
+          renderStage();
+        });
+      });
+      dom.btnRmPrincess.addEventListener("click", function () {
+        save.princessPhoto = null;
+        dom.inputPrincessPhoto.value = "";
+        persistSave();
+        renderPhotoPreviews();
+        renderStage();
+      });
+      dom.btnRmWarrior.addEventListener("click", function () {
+        save.warriorPhoto = null;
+        dom.inputWarriorPhoto.value = "";
+        persistSave();
+        renderPhotoPreviews();
+        renderStage();
+      });
+
+      dom.btnAllTables.addEventListener("click", function () {
+        save.settings.tables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        persistSave();
+        renderTablesFilter();
+      });
+
+      // Reset Save (custom in-app confirm)
+      dom.btnResetAsk.addEventListener("click", function () { dom.resetConfirmRow.classList.remove("hidden"); });
+      dom.btnResetNo.addEventListener("click", function () { dom.resetConfirmRow.classList.add("hidden"); });
+      dom.btnResetYes.addEventListener("click", function () {
+        const keepP = save.princessPhoto;
+        const keepW = save.warriorPhoto;
+        save = getDefaultSave();
+        save.princessPhoto = keepP;
+        save.warriorPhoto = keepW;
+        persistSave();
+
+        stopTimerLoop();
+        clearPendingNext();
+        gameState = "idle";
+        pausedByModal = false;
+        awaitingNextQuestion = false;
+        remainingMs = QUESTION_DURATION_MS;
+
+        dom.setupModal.classList.add("hidden");
+        dom.equationText.textContent = "Ready to Rescue?";
+        dom.feedbackLine.className = "feedback-line";
+        dom.feedbackLine.textContent = "Save reset! Start your new quest!";
+        updateTimerUI();
+        syncPauseUI();
+        updateHUD();
+        renderStage();
+        renderInputArea();
+      });
+
+      // Victory Modal Buttons
+      dom.btnKeepPlaying.addEventListener("click", function () {
+        stopConfetti();
+        dom.rescueModal.classList.add("hidden");
+        gameState = "playing";
+        syncPauseUI();
+        nextQuestion();
+      });
+
+      dom.btnNewAdventure.addEventListener("click", function () {
+        stopConfetti();
+        const keepP = save.princessPhoto;
+        const keepW = save.warriorPhoto;
+        save = getDefaultSave();
+        save.princessPhoto = keepP;
+        save.warriorPhoto = keepW;
+        persistSave();
+
+        dom.rescueModal.classList.add("hidden");
+        gameState = "idle";
+        remainingMs = QUESTION_DURATION_MS;
+        dom.equationText.textContent = "Ready to Rescue?";
+        dom.feedbackLine.className = "feedback-line";
+        dom.feedbackLine.textContent = "Answer 10×10 multiplication in 5s to earn $$!";
+        updateTimerUI();
+        syncPauseUI();
+        updateHUD();
+        renderStage();
+        renderInputArea();
+      });
+
+      // Keyboard: Escape closes modals or toggles pause; digits work in Type mode
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          if (!dom.shopModal.classList.contains("hidden")) {
+            closeModal(dom.shopModal);
+          } else if (!dom.setupModal.classList.contains("hidden")) {
+            closeModal(dom.setupModal);
+          } else if (gameState === "playing" || gameState === "paused") {
+            togglePause();
+          }
+          return;
+        }
+        if (gameState !== "playing" || awaitingNextQuestion || save.settings.inputMode !== "type") return;
+        if (e.key >= "0" && e.key <= "9") handleKey(e.key);
+        else if (e.key === "Backspace") handleKey("⌫");
+        else if (e.key === "Enter") handleKey("GO");
+      });
+
+      /* =====================================================================
+         13. INITIALIZE
+         ===================================================================== */
+      loadSave();
+      buildKeypad();
+      updateHUD();
+      updateTimerUI();
+      syncPauseUI();
+      renderStage();
+      renderInputArea();
+    })();
+  </script>
+</body>
+</html>
